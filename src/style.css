@@ -17,3 +17,7 @@ body { font-family: system-ui, sans-serif; background: #f3f4f6; margin: 0; paddi
 .history { list-style: none; margin: 0; padding: 0; }
 .history-btn { width: 100%; text-align: left; border: 0; background: none; padding: .3rem; cursor: pointer; font-family: monospace; }
 .history-btn:hover { background: #e5e7eb; }
+.interest-panel { display: grid; gap: .3rem; margin-bottom: .5rem; }
+.interest-panel[hidden] { display: none; }
+.interest-panel label { display: grid; gap: .1rem; font-size: .85rem; }
+.interest-result { font-size: .9rem; }

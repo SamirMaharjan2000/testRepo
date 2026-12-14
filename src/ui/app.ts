@@ -1,4 +1,5 @@
 import { evaluate } from '../calc';
+import { calculateInterest } from '../calc/interest';
 import { formatNumber } from '../calc/format';
 import { createState, type Storage, type State } from '../state/state';
 import { backspaceAtCursor, insertAtCursor, memoryInsertText } from './helpers';
@@ -185,8 +186,57 @@ export function mountApp(root: HTMLElement, state: State = createState(safeStora
     }
   });
 
+  // Interest: one button opens a panel that shows simple and compound interest together.
+  const interestBtn = el('button', 'key interest-toggle', 'Interest');
+  interestBtn.type = 'button';
+  const panel = el('div', 'interest-panel');
+  panel.hidden = true;
+  const fields: Record<string, HTMLInputElement> = {};
+  for (const [name, label, def] of [
+    ['principal', 'Principal', ''],
+    ['rate', 'Rate (% per year)', ''],
+    ['years', 'Years', ''],
+    ['n', 'Compounds per year', '1'],
+  ]) {
+    const lab = el('label', undefined, label);
+    const inp = el('input');
+    inp.type = 'number';
+    inp.step = 'any';
+    inp.value = def;
+    inp.name = name;
+    lab.appendChild(inp);
+    panel.appendChild(lab);
+    fields[name] = inp;
+  }
+  const interestOut = el('div', 'interest-result');
+  interestOut.setAttribute('aria-live', 'polite');
+  const interestGo = el('button', 'key accent', 'Calculate');
+  interestGo.type = 'button';
+  interestGo.addEventListener('click', () => {
+    const num = (f: HTMLInputElement) => (f.value.trim() === '' ? NaN : Number(f.value));
+    const r = calculateInterest({
+      principal: num(fields.principal),
+      ratePercent: num(fields.rate),
+      years: num(fields.years),
+      compoundsPerYear: num(fields.n),
+    });
+    if (!r.ok) {
+      interestOut.textContent = r.error;
+      return;
+    }
+    const v = r.value;
+    interestOut.textContent =
+      `Simple: ${formatNumber(v.simpleInterest)} (total ${formatNumber(v.simpleTotal)}) | ` +
+      `Compound: ${formatNumber(v.compoundInterest)} (total ${formatNumber(v.compoundTotal)})`;
+  });
+  panel.append(interestGo, interestOut);
+  interestBtn.addEventListener('click', () => {
+    panel.hidden = !panel.hidden;
+  });
+  memRow.appendChild(interestBtn);
+
   const calc = el('div', 'calculator');
-  calc.append(display, input, memRow, pad);
+  calc.append(display, input, memRow, panel, pad);
   const hist = el('section', 'history-panel');
   hist.append(histTitle, histList);
   root.append(calc, hist);
