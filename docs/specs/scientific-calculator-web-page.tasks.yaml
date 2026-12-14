@@ -1,0 +1,168 @@
+tasks:
+- id: T1
+  kind: scaffold
+  title: Scaffold Vite + TypeScript + vitest project
+  priority: 10
+  acceptance:
+  - npm install, npx tsc --noEmit and npx vitest run all succeed
+  - npm run build produces a static dist
+  - Only dev dependencies are declared
+  - package-lock.json is committed
+  blocked_by: []
+  description: 'Create the project skeleton with npm: package.json (devDependencies
+    only: vite, typescript, vitest; scripts dev/build/test/typecheck), package-lock.json,
+    tsconfig.json (strict, DOM lib, ES2020+, include src), vite.config.ts (vitest
+    config included), index.html with a root container and a module script pointing
+    to src/main.ts, a placeholder src/main.ts, .gitignore (node_modules, dist), and
+    a trivial smoke test so `vitest run` passes. Create empty-but-valid module placeholders
+    is NOT required; later tasks add src/calc/** and src/state/** and src/ui/**. No
+    UI framework, no decimal library, no Playwright.'
+  owned_paths:
+  - package.json
+  - package-lock.json
+  - tsconfig.json
+  - vite.config.ts
+  - index.html
+  - .gitignore
+  - src/main.ts
+  - tests/smoke.test.ts
+  - README.md
+- id: T2
+  kind: feature
+  title: 'Parser: tokenizer, AST and precedence'
+  priority: 9
+  acceptance:
+  - parse never throws on arbitrary input
+  - Precedence cases from the spec parse to the correct tree shape
+  - Implicit multiplication, unbalanced parens, stray characters, empty operands each
+    yield a non-empty error message
+  - Assignment and ; statements are represented in the AST
+  - Tests pass with vitest
+  blocked_by:
+  - T1
+  description: 'In src/calc/parser.ts (and src/calc/ast.ts / tokenizer if wanted)
+    implement pure `parse(input: string)` returning an AST or a typed error `{ok:false,
+    error:string}` style result (document the shape; export types). Support numbers
+    (decimals), identifiers (case-sensitive), + - * / % ^, postfix !, unary minus,
+    parentheses, function calls, `;` statement separation, and assignment `name =
+    expr`. Precedence tightest first: ! , ^ (right-assoc), unary minus, * / %, + -.
+    So -2^2 = -4, 2^3^2 = 512, 3!^2 = 36. Reject implicit multiplication (`2pi`, `2(3)`,
+    `)(`, `2 x`) with a clear error. Clear errors for empty operands, stray characters,
+    unexpected tokens, unbalanced parentheses. Never throw. Tolerate empty trailing
+    statement only if sensible; empty input is an error. Write tests in tests/parser.test.ts
+    covering precedence cases and every parse-level error.'
+  owned_paths:
+  - src/calc/parser.ts
+  - src/calc/ast.ts
+  - src/calc/tokenizer.ts
+  - tests/parser.test.ts
+- id: T3
+  kind: feature
+  title: Number formatter
+  priority: 7
+  acceptance:
+  - formatNumber(0.1+0.2) === '0.3'
+  - Integers have no decimal point; trailing zeros trimmed
+  - Large, small and negative values format sensibly with exponent notation where
+    appropriate
+  - Tests pass
+  blocked_by:
+  - T1
+  description: 'In src/calc/format.ts implement `formatNumber(n: number): string`
+    to about 12 significant digits (toPrecision(12) then trim trailing zeros), integers
+    without decimal point, exponent notation for very large/small values (e.g. >=1e12-ish
+    thresholds and <1e-6, choose and document), negative values, -0 shown as 0. 0.1+0.2
+    shows 0.3. Handle non-finite defensively (return ''NaN''/''Infinity'' strings;
+    the evaluator treats them as errors). Tests in tests/format.test.ts.'
+  owned_paths:
+  - src/calc/format.ts
+  - tests/format.test.ts
+- id: T4
+  kind: feature
+  title: Evaluator with functions, constants, angle mode and error handling
+  priority: 9
+  acceptance:
+  - All spec evaluator, angle-mode and error tests pass
+  - evaluate never throws and does not mutate ctx
+  - Failed multi-statement evaluation returns no variable changes
+  - Non-finite results are reported as ok:false
+  blocked_by:
+  - T2
+  - T1
+  description: 'In src/calc/evaluate.ts implement pure `evaluate(input, ctx: {vars,
+    ans, angle})` returning `{ok:true,value,vars}` or `{ok:false,error}`, using parse
+    from src/calc/parser.ts. Never throws; never mutates ctx (copy vars; return new
+    vars). Statements run in order; result is last statement value; any failure discards
+    all changes (rollback of earlier assignments). Functions: sin cos tan asin acos
+    atan sinh cosh tanh ln log(base10) log2 sqrt cbrt abs exp floor ceil round; constants
+    pi, e; `ans`. Degrees mode: sin/cos/tan take degrees, asin/acos/atan return degrees;
+    hyperbolic unaffected. Errors (clear messages): division by zero incl. `% 0`,
+    domain errors (sqrt(-1), log(0), asin(2)), factorial of negative/non-integer (guard
+    huge n), undefined variable, unknown function, wrong arity, assignment to pi/e/ans/function
+    names, non-finite results (overflow). `%` is modulo (7 % 3 = 1). Propagate parser
+    errors. Tests in tests/evaluate.test.ts: precedence values (2+3*4=14, (2+3)*4=20,
+    -2^2=-4, 2^3^2=512, 3!^2=36, 7%3=1, 1;2;3 =3), x=5;2*x, vars persistence, ans,
+    each function known value, constants, angle mode and toggle, one test per error
+    case, ctx unchanged on failure, multi-statement rollback.'
+  owned_paths:
+  - src/calc/evaluate.ts
+  - src/calc/index.ts
+  - tests/evaluate.test.ts
+- id: T5
+  kind: feature
+  title: State module with storage persistence
+  priority: 8
+  acceptance:
+  - Round-trip save/load preserves vars, ans, memory, history, angle
+  - Corrupt, missing and wrong-shaped data each give a fresh state
+  - Memory ops behave as specified; memory starts at 0
+  - No DOM access; tests pass with a fake storage
+  blocked_by:
+  - T1
+  description: 'In src/state/state.ts implement `createState(storage)` where storage
+    has getItem/setItem. Loads on creation from a single localStorage key (JSON) and
+    exposes variables (vars), ans, memory (starts 0), history (list of {expression,
+    result} entries), angle (''rad'' default | ''deg''), `save()`, `memAdd(n)`, `memSub(n)`,
+    `memRecall()`, `memClear()`, and a history-append method (e.g. addHistory). Validate
+    loaded data shape (types of every field, finite numbers, plain-object vars, history
+    entries); corrupt JSON, missing data, wrong-shaped data, or throwing storage fall
+    back to fresh state without crashing; save must not crash if setItem throws. Must
+    not import DOM. Tests in tests/state.test.ts using a fake storage: round-trip,
+    memory ops, history append, corrupt JSON, missing, wrong shape.'
+  owned_paths:
+  - src/state/**
+  - tests/state.test.ts
+- id: T6
+  kind: feature
+  title: 'UI: display, expression box, keypad, memory row, toggle, history'
+  priority: 6
+  acceptance:
+  - Typing an expression and pressing Enter shows the formatted result; errors show
+    a clear message without crashing
+  - Keypad, memory buttons, Deg/Rad toggle and history list work as specified
+  - State persists across reload via localStorage
+  - UI imports only the calc and state modules; npm run build, typecheck and tests
+    pass
+  blocked_by:
+  - T3
+  - T4
+  - T5
+  - T1
+  description: 'Implement the thin UI layer in src/ui/** and wire src/main.ts and
+    styles (src/style.css) and index.html markup if needed. Uses only evaluate, formatNumber
+    and createState(localStorage). Elements: result display, expression input (Enter
+    evaluates), keypad buttons inserting text at the cursor (digits, operators, parentheses,
+    functions, pi, e, ans, ;, =, clear/backspace), memory row M+ M- MR MC (M+/M- add/subtract
+    the evaluated expression if box non-empty else current result (ans); MR inserts
+    memory value; MC resets to 0; errors shown, memory untouched on failure), Deg/Rad
+    toggle persisted in state, history list (click an entry to reuse its expression).
+    On success: update state vars/ans, add history entry, save(). On failure: show
+    the error message in the display and change nothing. Wrap storage access so the
+    page never crashes. Keep DOM code out of the calc and state modules. No UI framework;
+    no browser e2e tests. Optionally add a small pure helper test (e.g. insertAtCursor)
+    in tests/ui.test.ts.'
+  owned_paths:
+  - src/ui/**
+  - src/main.ts
+  - src/style.css
+  - tests/ui.test.ts
