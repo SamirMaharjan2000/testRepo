@@ -1,0 +1,39 @@
+name: Agent task
+description: Ask the agent to make a change. It opens a pull request for review.
+title: "[agent] "
+labels: ["agent:task"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What should change, and why. The agent asks in a comment if something is unclear.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: How to tell it is done (one per line).
+    validations:
+      required: false
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - feature
+        - chore
+      default: 0
+    validations:
+      required: true
+  - type: textarea
+    id: paths
+    attributes:
+      label: Paths
+      description: >-
+        Optional. Files or folders the change should stay inside, one glob per line (e.g. src/api/**).
+        Empty = the whole repo (then no other agent task runs in this repo at the same time).
+      render: text
+    validations:
+      required: false
