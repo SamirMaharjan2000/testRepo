@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import src from '../src/ui/app.ts?raw';
 import { insertAtCursor, backspaceAtCursor, memoryInsertText } from '../src/ui/helpers';
 
 describe('ui helpers', () => {
@@ -19,5 +20,13 @@ describe('ui helpers', () => {
   it('parenthesises negative memory', () => {
     expect(memoryInsertText(-2)).toBe('(-2)');
     expect(memoryInsertText(3)).toBe('3');
+  });
+});
+
+describe('focus behaviour', () => {
+  it('never focuses the input in a way that scrolls the page', () => {
+    const calls = src.match(/input\.focus\([^)]*\)/g) ?? [];
+    expect(calls.length).toBeGreaterThan(0);
+    for (const c of calls) expect(c).toContain('preventScroll: true');
   });
 });
