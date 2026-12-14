@@ -2,7 +2,7 @@ import { evaluate } from '../calc';
 import { calculateInterest } from '../calc/interest';
 import { formatNumber } from '../calc/format';
 import { createState, type Storage, type State } from '../state/state';
-import { backspaceAtCursor, insertAtCursor, memoryInsertText } from './helpers';
+import { backspaceAtCursor, insertAtCursor, memoryInsertText, tooltipFor } from './helpers';
 
 function safeStorage(): Storage {
   const mem = new Map<string, string>();
@@ -87,6 +87,7 @@ export function mountApp(root: HTMLElement, state: State = createState(safeStora
       const li = el('li', 'history-item');
       const b = el('button', 'history-btn', `${h.expression} = ${h.result}`);
       b.type = 'button';
+      b.title = 'Reuse this expression';
       b.addEventListener('click', () => {
         input.value = h.expression;
         input.focus({ preventScroll: true });
@@ -151,6 +152,7 @@ export function mountApp(root: HTMLElement, state: State = createState(safeStora
   for (const [label, fn] of memButtons) {
     const b = el('button', 'key mem', label);
     b.type = 'button';
+    b.title = tooltipFor(label);
     b.addEventListener('click', fn);
     memRow.appendChild(b);
   }
@@ -167,6 +169,7 @@ export function mountApp(root: HTMLElement, state: State = createState(safeStora
   for (const key of KEYS) {
     const b = el('button', 'key' + (key.cls ? ' ' + key.cls : ''), key.label);
     b.type = 'button';
+    b.title = tooltipFor(key.label);
     b.addEventListener('click', () => {
       if (key.insert !== undefined) insert(key.insert);
       else if (key.action === 'clear') {
@@ -189,6 +192,7 @@ export function mountApp(root: HTMLElement, state: State = createState(safeStora
   // Interest: one button opens a panel that shows simple and compound interest together.
   const interestBtn = el('button', 'key interest-toggle', 'Interest');
   interestBtn.type = 'button';
+  interestBtn.title = tooltipFor('Interest');
   const panel = el('div', 'interest-panel');
   panel.hidden = true;
   const fields: Record<string, HTMLInputElement> = {};
@@ -212,6 +216,7 @@ export function mountApp(root: HTMLElement, state: State = createState(safeStora
   interestOut.setAttribute('aria-live', 'polite');
   const interestGo = el('button', 'key accent', 'Calculate');
   interestGo.type = 'button';
+  interestGo.title = tooltipFor('Calculate');
   interestGo.addEventListener('click', () => {
     const num = (f: HTMLInputElement) => (f.value.trim() === '' ? NaN : Number(f.value));
     const r = calculateInterest({
