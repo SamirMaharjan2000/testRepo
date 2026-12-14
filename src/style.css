@@ -1,8 +1,9 @@
 body { font-family: system-ui, sans-serif; background: #f3f4f6; margin: 0; padding: 1rem; }
 #app { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; align-items: flex-start; }
 .calculator, .history-panel { background: #fff; border-radius: 8px; padding: 1rem; box-shadow: 0 1px 4px #0003; }
-.calculator { width: 22rem; max-width: 100%; box-sizing: border-box; }
-.display { font-size: 1.6rem; text-align: right; min-height: 2.2rem; padding: .4rem; background: #111827; color: #f9fafb; border-radius: 4px; overflow-wrap: anywhere; }
+.calculator { overflow: hidden; width: 22rem; max-width: 100%; box-sizing: border-box; }
+.display { font-size: 1.6rem; text-align: right; min-height: 2.2rem; padding: .4rem; background: #111827; color: #f9fafb; border-radius: 4px; overflow-wrap: anywhere; overflow: hidden; box-sizing: border-box; max-width: 100%; }
+.display.multiline { font-size: .9rem; text-align: left; }
 .display.error { color: #fca5a5; font-size: 1rem; }
 .expression { width: 100%; box-sizing: border-box; margin: .5rem 0; padding: .5rem; font-size: 1rem; }
 .memory, .keypad { display: grid; gap: .3rem; margin-bottom: .5rem; }
@@ -20,4 +21,3 @@ body { font-family: system-ui, sans-serif; background: #f3f4f6; margin: 0; paddi
 .interest-panel { display: grid; gap: .3rem; margin-bottom: .5rem; }
 .interest-panel[hidden] { display: none; }
 .interest-panel label { display: grid; gap: .1rem; font-size: .85rem; }
-.interest-result { font-size: .9rem; }

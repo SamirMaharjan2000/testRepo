@@ -68,10 +68,11 @@ export function mountApp(root: HTMLElement, state: State = createState(safeStora
 
   const showResult = (n: number) => {
     display.textContent = formatNumber(n);
-    display.classList.remove('error');
+    display.classList.remove('error', 'multiline');
   };
   const showError = (msg: string) => {
     display.textContent = msg;
+    display.classList.remove('multiline');
     display.classList.add('error');
   };
   const ctx = () => ({ vars: state.vars, ans: state.ans, angle: state.angle });
@@ -212,8 +213,6 @@ export function mountApp(root: HTMLElement, state: State = createState(safeStora
     panel.appendChild(lab);
     fields[name] = inp;
   }
-  const interestOut = el('div', 'interest-result');
-  interestOut.setAttribute('aria-live', 'polite');
   const interestGo = el('button', 'key accent', 'Calculate');
   interestGo.type = 'button';
   interestGo.title = tooltipFor('Calculate');
@@ -226,15 +225,17 @@ export function mountApp(root: HTMLElement, state: State = createState(safeStora
       compoundsPerYear: num(fields.n),
     });
     if (!r.ok) {
-      interestOut.textContent = r.error;
+      showError(r.error);
       return;
     }
     const v = r.value;
-    interestOut.textContent =
+    display.classList.remove('error');
+    display.classList.add('multiline');
+    display.textContent =
       `Simple: ${formatNumber(v.simpleInterest)} (total ${formatNumber(v.simpleTotal)}) | ` +
       `Compound: ${formatNumber(v.compoundInterest)} (total ${formatNumber(v.compoundTotal)})`;
   });
-  panel.append(interestGo, interestOut);
+  panel.append(interestGo);
   interestBtn.addEventListener('click', () => {
     panel.hidden = !panel.hidden;
   });

@@ -41,3 +41,10 @@ describe('tooltips', () => {
     expect((src.match(/\.title = /g) ?? []).length).toBeGreaterThanOrEqual(6);
   });
 });
+
+describe('output screen', () => {
+  it('shows interest results on the main display only', () => {
+    expect(src).not.toContain('interest-result');
+    expect(src).toContain("display.classList.add('multiline')");
+  });
+});
