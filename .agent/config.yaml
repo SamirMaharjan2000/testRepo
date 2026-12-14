@@ -1,0 +1,7 @@
+stack: node
+commands:
+  lint: npx tsc --noEmit
+  test: npx vitest run
+  install: npm install
+  typecheck: npx tsc --noEmit
+  install_offline: npm ci --offline
