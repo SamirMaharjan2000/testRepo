@@ -1,0 +1,27 @@
+export interface EditResult {
+  text: string;
+  cursor: number;
+}
+
+/** Insert `ins` replacing the selection [start, end) and place the cursor after it. */
+export function insertAtCursor(text: string, start: number, end: number, ins: string): EditResult {
+  const len = text.length;
+  const s = Math.max(0, Math.min(start, len));
+  const e = Math.max(s, Math.min(end, len));
+  return { text: text.slice(0, s) + ins + text.slice(e), cursor: s + ins.length };
+}
+
+/** Delete the selection, or the character before the cursor if nothing is selected. */
+export function backspaceAtCursor(text: string, start: number, end: number): EditResult {
+  const len = text.length;
+  const s = Math.max(0, Math.min(start, len));
+  const e = Math.max(s, Math.min(end, len));
+  if (e > s) return { text: text.slice(0, s) + text.slice(e), cursor: s };
+  if (s === 0) return { text, cursor: 0 };
+  return { text: text.slice(0, s - 1) + text.slice(s), cursor: s - 1 };
+}
+
+/** Text to insert for a memory value; negatives are parenthesised. */
+export function memoryInsertText(n: number): string {
+  return n < 0 ? `(${n})` : String(n);
+}

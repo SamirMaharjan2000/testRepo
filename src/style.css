@@ -1,0 +1,19 @@
+body { font-family: system-ui, sans-serif; background: #f3f4f6; margin: 0; padding: 1rem; }
+#app { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; align-items: flex-start; }
+.calculator, .history-panel { background: #fff; border-radius: 8px; padding: 1rem; box-shadow: 0 1px 4px #0003; }
+.calculator { width: 22rem; max-width: 100%; box-sizing: border-box; }
+.display { font-size: 1.6rem; text-align: right; min-height: 2.2rem; padding: .4rem; background: #111827; color: #f9fafb; border-radius: 4px; overflow-wrap: anywhere; }
+.display.error { color: #fca5a5; font-size: 1rem; }
+.expression { width: 100%; box-sizing: border-box; margin: .5rem 0; padding: .5rem; font-size: 1rem; }
+.memory, .keypad { display: grid; gap: .3rem; margin-bottom: .5rem; }
+.memory { grid-template-columns: repeat(5, 1fr); }
+.keypad { grid-template-columns: repeat(4, 1fr); }
+.key { padding: .5rem .2rem; font-size: .95rem; border: 1px solid #d1d5db; background: #f9fafb; border-radius: 4px; cursor: pointer; }
+.key:hover { background: #e5e7eb; }
+.key.accent { background: #2563eb; color: #fff; grid-column: span 2; }
+.key.danger { background: #fee2e2; }
+.history-panel { width: 16rem; max-height: 30rem; overflow: auto; }
+.history-title { margin: 0 0 .5rem; font-size: 1rem; }
+.history { list-style: none; margin: 0; padding: 0; }
+.history-btn { width: 100%; text-align: left; border: 0; background: none; padding: .3rem; cursor: pointer; font-family: monospace; }
+.history-btn:hover { background: #e5e7eb; }
