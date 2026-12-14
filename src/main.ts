@@ -1,4 +1,12 @@
-const root = document.getElementById("app");
+import './style.css';
+import { mountApp } from './ui';
+
+const root = document.getElementById('app');
 if (root) {
-  root.textContent = "Scientific Calculator";
+  try {
+    mountApp(root);
+  } catch (err) {
+    root.textContent = 'Failed to start calculator.';
+    console.error(err);
+  }
 }
