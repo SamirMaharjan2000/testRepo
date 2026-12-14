@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import src from '../src/ui/app.ts?raw';
-import { insertAtCursor, backspaceAtCursor, memoryInsertText } from '../src/ui/helpers';
+import { insertAtCursor, backspaceAtCursor, memoryInsertText, tooltipFor } from '../src/ui/helpers';
 
 describe('ui helpers', () => {
   it('inserts at cursor', () => {
@@ -28,5 +28,16 @@ describe('focus behaviour', () => {
     const calls = src.match(/input\.focus\([^)]*\)/g) ?? [];
     expect(calls.length).toBeGreaterThan(0);
     for (const c of calls) expect(c).toContain('preventScroll: true');
+  });
+});
+
+describe('tooltips', () => {
+  it('describes buttons', () => {
+    expect(tooltipFor('sqrt')).toBe('Square root');
+    expect(tooltipFor('7')).toBe('Digit 7');
+    expect(tooltipFor('MC')).toBe('Clear memory');
+  });
+  it('sets a title on every button', () => {
+    expect((src.match(/\.title = /g) ?? []).length).toBeGreaterThanOrEqual(6);
   });
 });
