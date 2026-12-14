@@ -89,7 +89,7 @@ export function mountApp(root: HTMLElement, state: State = createState(safeStora
       b.type = 'button';
       b.addEventListener('click', () => {
         input.value = h.expression;
-        input.focus();
+        input.focus({ preventScroll: true });
       });
       li.appendChild(b);
       histList.appendChild(li);
@@ -99,13 +99,13 @@ export function mountApp(root: HTMLElement, state: State = createState(safeStora
   const insert = (text: string) => {
     const r = insertAtCursor(input.value, input.selectionStart ?? input.value.length, input.selectionEnd ?? input.value.length, text);
     input.value = r.text;
-    input.focus();
+    input.focus({ preventScroll: true });
     input.setSelectionRange(r.cursor, r.cursor);
   };
   const backspace = () => {
     const r = backspaceAtCursor(input.value, input.selectionStart ?? input.value.length, input.selectionEnd ?? input.value.length);
     input.value = r.text;
-    input.focus();
+    input.focus({ preventScroll: true });
     input.setSelectionRange(r.cursor, r.cursor);
   };
 
@@ -172,7 +172,7 @@ export function mountApp(root: HTMLElement, state: State = createState(safeStora
       else if (key.action === 'clear') {
         input.value = '';
         display.classList.remove('error');
-        input.focus();
+        input.focus({ preventScroll: true });
       } else if (key.action === 'backspace') backspace();
       else if (key.action === 'eval') submit();
     });
