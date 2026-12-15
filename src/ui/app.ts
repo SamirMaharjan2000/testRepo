@@ -1,8 +1,10 @@
 import { evaluate } from '../calc';
-import { calculateInterest } from '../calc/interest';
+import { mountInterestPage } from './interest';
 import { formatNumber } from '../calc/format';
 import { createState, type Storage, type State } from '../state/state';
 import { backspaceAtCursor, insertAtCursor, memoryInsertText, tooltipFor } from './helpers';
+
+export const INTEREST_HASH = '#/interest';
 
 function safeStorage(): Storage {
   const mem = new Map<string, string>();
@@ -30,16 +32,18 @@ type Key = { label: string; insert?: string; action?: string; cls?: string };
 const k = (label: string, insert = label): Key => ({ label, insert });
 const FUNCS = ['sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'sinh', 'cosh', 'tanh', 'ln', 'log', 'log2', 'sqrt', 'cbrt', 'abs', 'exp', 'floor', 'ceil', 'round'];
 
-const KEYS: Key[] = [
+const SCI_KEYS: Key[] = [
   ...FUNCS.map((f) => k(f, f + '(')),
-  k('pi'), k('e'), k('ans'), k(';'), k('='), k('!'),
-  k('('), k(')'), k('^'), k('%'),
+  k('pi'), k('e'), k('ans'), k(';'), k('='), k('!'), k('^'), k(','),
+];
+
+const KEYS: Key[] = [
+  { label: 'C', action: 'clear', cls: 'danger' },
+  k('('), k(')'), { label: '⌫', action: 'backspace', cls: 'danger' },
   k('7'), k('8'), k('9'), k('/', '/'),
   k('4'), k('5'), k('6'), k('*', '*'),
   k('1'), k('2'), k('3'), k('-'),
-  k('0'), k('.'), k('+'), k(','),
-  { label: 'C', action: 'clear', cls: 'danger' },
-  { label: '⌫', action: 'backspace', cls: 'danger' },
+  k('0'), k('.'), k('%'), k('+'),
   { label: '=Enter', action: 'eval', cls: 'accent' },
 ];
 
@@ -51,6 +55,20 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
 }
 
 export function mountApp(root: HTMLElement, state: State = createState(safeStorage())): void {
+  const route = () => {
+    if (window.location.hash === INTEREST_HASH) {
+      mountInterestPage(root, () => {
+        window.location.hash = '';
+      });
+    } else {
+      mountCalculator(root, state);
+    }
+  };
+  window.addEventListener('hashchange', route);
+  route();
+}
+
+function mountCalculator(root: HTMLElement, state: State): void {
   root.textContent = '';
   const display = el('div', 'display', formatNumber(state.ans));
   display.setAttribute('aria-live', 'polite');
@@ -190,62 +208,45 @@ export function mountApp(root: HTMLElement, state: State = createState(safeStora
     }
   });
 
-  // Interest: one button opens a panel that shows simple and compound interest together.
-  const interestBtn = el('button', 'key interest-toggle', 'Interest');
+  // Interest lives on its own page; this button sits outside the calculator card.
+  const interestBtn = el('button', 'interest-link', 'Interest Calculator');
   interestBtn.type = 'button';
-  interestBtn.title = tooltipFor('Interest');
-  const panel = el('div', 'interest-panel');
-  panel.hidden = true;
-  const fields: Record<string, HTMLInputElement> = {};
-  for (const [name, label, def] of [
-    ['principal', 'Principal', ''],
-    ['rate', 'Rate (% per year)', ''],
-    ['years', 'Years', ''],
-    ['n', 'Compounds per year', '1'],
-  ]) {
-    const lab = el('label', undefined, label);
-    const inp = el('input');
-    inp.type = 'number';
-    inp.step = 'any';
-    inp.value = def;
-    inp.name = name;
-    lab.appendChild(inp);
-    panel.appendChild(lab);
-    fields[name] = inp;
-  }
-  const interestGo = el('button', 'key accent', 'Calculate');
-  interestGo.type = 'button';
-  interestGo.title = tooltipFor('Calculate');
-  interestGo.addEventListener('click', () => {
-    const num = (f: HTMLInputElement) => (f.value.trim() === '' ? NaN : Number(f.value));
-    const r = calculateInterest({
-      principal: num(fields.principal),
-      ratePercent: num(fields.rate),
-      years: num(fields.years),
-      compoundsPerYear: num(fields.n),
-    });
-    if (!r.ok) {
-      showError(r.error);
-      return;
-    }
-    const v = r.value;
-    display.classList.remove('error');
-    display.classList.add('multiline');
-    display.textContent =
-      `Simple: ${formatNumber(v.simpleInterest)} (total ${formatNumber(v.simpleTotal)}) | ` +
-      `Compound: ${formatNumber(v.compoundInterest)} (total ${formatNumber(v.compoundTotal)})`;
-  });
-  panel.append(interestGo);
+  interestBtn.title = tooltipFor('Interest Calculator');
   interestBtn.addEventListener('click', () => {
-    panel.hidden = !panel.hidden;
+    window.location.hash = INTEREST_HASH;
   });
-  memRow.appendChild(interestBtn);
+
+  // Standard / Scientific mode switch.
+  const modeSwitch = el('button', 'mode-switch');
+  modeSwitch.type = 'button';
+  modeSwitch.setAttribute('role', 'switch');
+  modeSwitch.title = 'Switch between standard and scientific calculator';
+  const sciPad = el('div', 'keypad sci-keypad');
+  for (const key of SCI_KEYS) {
+    const b = el('button', 'key', key.label);
+    b.type = 'button';
+    b.title = tooltipFor(key.label);
+    b.addEventListener('click', () => insert(key.insert ?? key.label));
+    sciPad.appendChild(b);
+  }
+  let scientific = false;
+  const renderMode = () => {
+    modeSwitch.textContent = scientific ? 'Scientific' : 'Standard';
+    modeSwitch.setAttribute('aria-checked', String(scientific));
+    sciPad.hidden = !scientific;
+    memRow.hidden = !scientific;
+  };
+  modeSwitch.addEventListener('click', () => {
+    scientific = !scientific;
+    renderMode();
+  });
 
   const calc = el('div', 'calculator');
-  calc.append(display, input, memRow, panel, pad);
+  calc.append(modeSwitch, display, input, memRow, sciPad, pad);
   const hist = el('section', 'history-panel');
   hist.append(histTitle, histList);
-  root.append(calc, hist);
+  root.append(calc, interestBtn, hist);
+  renderMode();
   renderToggle();
   renderHistory();
 }

@@ -38,3 +38,43 @@ export function calculateInterest(input: InterestInput): InterestOutcome {
     },
   };
 }
+
+export type TimeUnit = 'months' | 'years';
+export type InterestType = 'simple' | 'compound';
+export type Frequency = 'daily' | 'monthly' | 'quarterly' | 'half-yearly' | 'annually';
+
+export const FREQUENCY_PER_YEAR: Record<Frequency, number> = {
+  daily: 365,
+  monthly: 12,
+  quarterly: 4,
+  'half-yearly': 2,
+  annually: 1,
+};
+
+export interface InterestForm {
+  principal: number;
+  ratePercent: number;
+  time: number;
+  unit: TimeUnit;
+  type: InterestType;
+  frequency?: Frequency;
+}
+
+export type FormOutcome = { ok: true; value: { interest: number; total: number } } | { ok: false; error: string };
+
+/** Calculate interest from the Interest Calculator page's form values. */
+export function calculateFromForm(f: InterestForm): FormOutcome {
+  if (!Number.isFinite(f.time)) return { ok: false, error: 'Enter valid numbers' };
+  const years = f.unit === 'months' ? f.time / 12 : f.time;
+  const r = calculateInterest({
+    principal: f.principal,
+    ratePercent: f.ratePercent,
+    years,
+    compoundsPerYear: FREQUENCY_PER_YEAR[f.frequency ?? 'annually'],
+  });
+  if (!r.ok) return r;
+  const v = r.value;
+  return f.type === 'simple'
+    ? { ok: true, value: { interest: v.simpleInterest, total: v.simpleTotal } }
+    : { ok: true, value: { interest: v.compoundInterest, total: v.compoundTotal } };
+}

@@ -41,7 +41,7 @@ const TOOLTIPS: Record<string, string> = {
   C: 'Clear the expression', '⌫': 'Delete the previous character', '=Enter': 'Evaluate the expression',
   'M+': 'Add the value to memory', 'M-': 'Subtract the value from memory',
   MR: 'Insert the memory value', MC: 'Clear memory',
-  Interest: 'Show or hide the interest calculator', Calculate: 'Calculate simple and compound interest',
+  'Interest Calculator': 'Open the interest calculator page', Calculate: 'Calculate simple and compound interest',
 };
 
 /** Hover hint describing what a button does. */

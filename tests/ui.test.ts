@@ -43,8 +43,9 @@ describe('tooltips', () => {
 });
 
 describe('output screen', () => {
-  it('shows interest results on the main display only', () => {
-    expect(src).not.toContain('interest-result');
-    expect(src).toContain("display.classList.add('multiline')");
+  it('shows interest results on the interest page, not the calculator display', () => {
+    expect(src).not.toContain('calculateInterest');
+    expect(src).toContain('mountInterestPage');
+    expect(src).toContain('INTEREST_HASH');
   });
 });
